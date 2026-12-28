@@ -12,6 +12,7 @@ class Patch(BaseModel):
     nome : str | None = Field(None, min_length= 2)
     preco : float  | None = Field(None, gt=0)
     estoque : int | None = Field(None, ge=0)
+
 @app.get("/produtos")
 def pegar_produtos():
     return listar_produtos()
@@ -50,11 +51,6 @@ def patch_produto(id: int, produto : Patch):
     product = produto.model_dump(exclude_unset=True)
     if confirm is None:
         raise HTTPException(status_code=404, detail="produto não encontrado")
-    if produto.nome is None:
-        produto.nome = confirm["nome"]
-    if produto.preco is None:
-        produto.preco = confirm["preco"]
-    if produto.estoque is None:
-        produto.estoque = confirm["estoque"]
-    atualizar_produto(id, produto.model_dump())
+    confirm.update(product)
+    atualizar_produto(id, confirm)
     return {"mensagem" : "produto atualizado"} 
