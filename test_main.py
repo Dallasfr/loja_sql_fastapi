@@ -22,3 +22,28 @@ def test_cadastrar_produto():
     lista = cliente.get("/produtos").json()
     assert len(lista) == 1
     assert lista[0]["nome"] == "chinelo"
+
+def test_patch_produto():
+    cliente.post("/produtos", json={"nome": "chinelo", "preco": 30, "estoque": 5})
+    resposta = cliente.patch("/produtos/1", json={"nome": "casaco", "preco": 200})
+    assert resposta.status_code == 200
+    confirm = cliente.get("/produtos/1").json()
+    assert confirm["nome"] == "casaco"
+    assert confirm["preco"] == 200
+    assert confirm["estoque"] == 5
+
+def test__put_produto():
+    cliente.post("/produtos", json={"nome": "chinelo", "preco": 30, "estoque": 5})
+    resposta = cliente.put("/produtos/1", json={"nome": "casaco", "preco": 200, "estoque": 10})
+    assert resposta.status_code == 200
+    confirm = cliente.get("/produtos/1").json()
+    assert confirm["nome"] == "casaco"
+    assert confirm["preco"] == 200
+    assert confirm["estoque"] == 10
+
+def test_delete_produto():
+    cliente.post("/produtos", json={"nome": "chinelo", "preco": 30, "estoque": 5})
+    resposta = cliente.delete("/produtos/1")
+    assert resposta.status_code == 200
+    confirm = cliente.get("/produtos/1")
+    assert confirm.status_code == 404
