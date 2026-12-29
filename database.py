@@ -1,5 +1,7 @@
 import sqlite3
-conexão = sqlite3.connect("loja.db", check_same_thread=False)
+import os
+
+conexão = sqlite3.connect(os.getenv("BANCO","loja.db"), check_same_thread=False)
 conexão.row_factory = sqlite3.Row
 conexão.execute("CREATE TABLE IF NOT EXISTS produtos(id INTEGER PRIMARY KEY, nome TEXT, preco REAL, estoque INTEGER DEFAULT 0)")
 # conexão.execute("INSERT INTO produtos(nome, preco) VALUES('camiseta', 49.90)")
