@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException
-from database import listar_produtos, adicionar_produto, buscar_produto, apagar_produto, atualizar_produto
-from pydantic import BaseModel, Field
+from database import listar_produtos, adicionar_produto, buscar_produto, apagar_produto, atualizar_produto, adicionar_cliente, buscar_cliente_email
+from pydantic import BaseModel, Field, EmailStr
+from pwdlib import PasswordHash
 
 app = FastAPI()
+cofre = PasswordHash.recommended()
 
 class Produto(BaseModel):
     nome: str = Field(min_length= 2)
@@ -12,6 +14,10 @@ class Patch(BaseModel):
     nome : str | None = Field(None, min_length= 2)
     preco : float  | None = Field(None, gt=0)
     estoque : int | None = Field(None, ge=0)
+class Cliente(BaseModel):
+    nome: str = Field(min_length=2)
+    email: EmailStr
+    senha: str = Field(min_length=8)
 
 @app.get("/produtos")
 def pegar_produtos():
@@ -54,3 +60,13 @@ def patch_produto(id: int, produto : Patch):
     confirm.update(product)
     atualizar_produto(id, confirm)
     return {"mensagem" : "produto atualizado"} 
+
+@app.post("/clientes")
+def criar_cliente(cliente: Cliente):
+    if buscar_cliente_email(cliente.email) is not None:
+        raise HTTPException(status_code=409, detail="email já existente")
+    dados = cliente.model_dump()
+    senha = dados.pop("senha")
+    dados["senha_hash"] = cofre.hash(senha)
+    adicionar_cliente(dados)
+    return {"mensagem" : "cliente cadastrado com sucesso"}
