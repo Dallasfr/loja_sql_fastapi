@@ -67,3 +67,18 @@ def test_senha_hash():
     cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "guilherme123"})
     resposta = buscar_cliente_email("guilherme@gmail.com")
     assert resposta["senha_hash"] != "guilherme123"
+
+def test_login():
+    cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "guilherme123"})
+    resposta = cliente.post("/login", json={"email": "guilherme@gmail.com", "senha": "guilherme123"})
+    assert resposta.status_code == 200
+    assert "token" in resposta.json()
+
+def test_login_errado():
+    cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "guilherme123"})
+    resposta = cliente.post("/login", json={"email": "guilherme@gmail.com", "senha": "sla12345233"})
+    assert resposta.status_code == 401
+
+def test_login_nao_cadastrado():
+    resposta = cliente.post("/login", json={"email": "guilherme@gmail.com", "senha": "sla12345233"})
+    assert resposta.status_code == 401

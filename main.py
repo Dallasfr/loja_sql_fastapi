@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from database import listar_produtos, adicionar_produto, buscar_produto, apagar_produto, atualizar_produto, adicionar_cliente, buscar_cliente_email
 from pydantic import BaseModel, Field, EmailStr
 from pwdlib import PasswordHash
+from token_lojadb import criar_token
 
 app = FastAPI()
 cofre = PasswordHash.recommended()
@@ -18,6 +19,9 @@ class Cliente(BaseModel):
     nome: str = Field(min_length=2)
     email: EmailStr
     senha: str = Field(min_length=8)
+class Login(BaseModel):
+    email: EmailStr
+    senha: str
 
 @app.get("/produtos")
 def pegar_produtos():
@@ -70,3 +74,13 @@ def criar_cliente(cliente: Cliente):
     dados["senha_hash"] = cofre.hash(senha)
     adicionar_cliente(dados)
     return {"mensagem" : "cliente cadastrado com sucesso"}
+
+@app.post("/login")
+def fazer_login(login: Login):
+    busca = buscar_cliente_email(login.email)
+    if busca is None:
+        raise HTTPException(status_code=401, detail="email ou senha incorretos")
+    senha = login.senha
+    if cofre.verify(senha, busca["senha_hash"]) is False:
+        raise HTTPException(status_code=401, detail="email ou senha incorretos")
+    return {"token": criar_token(busca["id"])}
