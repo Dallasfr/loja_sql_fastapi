@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from main import app
+from database import buscar_cliente_email
 
 cliente = TestClient(app)
 
@@ -61,4 +62,8 @@ def test_clientes_erro():
     assert cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme.com", "senha": "guilherme123"}).status_code == 422
     assert cliente.post("/clientes", json={"nome": "G", "email": "guilherme@gmail.com", "senha": "guilherme123"}).status_code == 422
     assert cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "123"}).status_code == 422
-    
+
+def test_senha_hash():
+    cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "guilherme123"})
+    resposta = buscar_cliente_email("guilherme@gmail.com")
+    assert resposta["senha_hash"] != "guilherme123"
