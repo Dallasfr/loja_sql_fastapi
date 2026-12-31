@@ -47,3 +47,18 @@ def test_delete_produto():
     assert resposta.status_code == 200
     confirm = cliente.get("/produtos/1")
     assert confirm.status_code == 404
+
+def test_cadastro_cliente():
+    resposta = cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "guilherme123"})
+    assert resposta.status_code == 200
+
+def test_clientes_email_repetido():
+    cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "guilherme123"})
+    resposta = cliente.post("/clientes", json={"nome": "Gael", "email": "guilherme@gmail.com", "senha": "gael12345"})
+    assert resposta.status_code == 409
+
+def test_clientes_erro():
+    assert cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme.com", "senha": "guilherme123"}).status_code == 422
+    assert cliente.post("/clientes", json={"nome": "G", "email": "guilherme@gmail.com", "senha": "guilherme123"}).status_code == 422
+    assert cliente.post("/clientes", json={"nome": "Guilherme", "email": "guilherme@gmail.com", "senha": "123"}).status_code == 422
+    
